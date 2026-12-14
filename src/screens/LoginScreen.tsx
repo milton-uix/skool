@@ -80,7 +80,7 @@ export const LoginScreen: React.FC = () => {
         {error && <div className={styles.error} role="alert">{error}</div>}
         <button type="submit" className={styles.loginButton} disabled={!canLogin}>Login</button>
       </motion.form>
+      <p className={styles.hint}>Student ID: 1234 / Password: mom/dad</p>
     </div>
-    <p className={styles.hint}>Student ID: 1234 / Password: mom/dad</p>
   );
 };
