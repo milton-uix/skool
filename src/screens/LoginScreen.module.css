@@ -1,12 +1,21 @@
 /* src/screens/LoginScreen.module.css */
-.container {
+.page {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--bg, #E5E5E5);
   padding: 16px;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 
 .form {
@@ -101,7 +110,7 @@
 
 .inputError { border-color: var(--red, #C94C4C) !important; }
 .hint {
-  margin: 16px 0 0;
+  margin: 0;
   text-align: center;
   font-family: var(--font-sans);
   font-size: 12px;
