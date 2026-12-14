@@ -78,6 +78,7 @@ export const LoginScreen: React.FC = () => {
             </button>
           )}
         </div>
+        <br />
         {error && <div className={styles.error} role="alert">{error}</div>}
         <button type="submit" className={styles.loginButton} disabled={!canLogin}>Login</button>
       </motion.form>
