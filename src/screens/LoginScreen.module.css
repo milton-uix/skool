@@ -108,10 +108,3 @@
   line-height: 18px;
   color: var(--muted, #72787D);
 }
-
-.hint {
-  display: block;
-  text-align: center;
-  margin-top: 20px;
-  width: 100%;
-}
