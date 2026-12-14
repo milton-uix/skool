@@ -44,7 +44,8 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.page}>
+      <div className={styles.container}>
       <motion.form
         key={shake}
         className={styles.form}
@@ -81,6 +82,7 @@ export const LoginScreen: React.FC = () => {
         {error && <div className={styles.error} role="alert">{error}</div>}
         <button type="submit" className={styles.loginButton} disabled={!canLogin}>Login</button>
       </motion.form>
+      </div>
       <p className={styles.hint}>Student ID: 1234 / Password: mom/dad</p>
     </div>
   );
