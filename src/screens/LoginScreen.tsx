@@ -6,14 +6,6 @@ import { LoginError, useSession } from '@/lib/useSession';
 import styles from './LoginScreen.module.css';
 import IconEye from '@/assets/icons/icon-eye.svg';
 import IconEyeOff from '@/assets/icons/icon-eye-off.svg';
-
-.hint {
-  display: block;
-  text-align: center;
-  margin-top: 20px;
-  width: 100%;
-}
-
 /**
  * Login screen.
  * - Login button is disabled until both fields have text.
