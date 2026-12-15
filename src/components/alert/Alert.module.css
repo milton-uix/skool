@@ -1,32 +1,113 @@
-.overlay {
-  position: fixed; inset: 0; z-index: 70;
-  background: var(--dim-overlay, rgba(0, 0, 0, 0.4));
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+/* Extra card styles. The base card look lives in CalendarScreen.module.css. */
+.cardExpired {
+  background: rgba(255, 255, 255, 0.6);
 }
-.card {
-  width: 100%; max-width: 370px; max-height: 80dvh; overflow-y: auto;
-  background: var(--red-tint, #F8C4C4); border: 2px solid var(--red, #C94C4C); border-radius: 16px; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px;
+.cardExpired .titleExpired {
+  color: var(--muted, #72787D);
 }
-.head { display: flex; align-items: center; gap: 10px; }
-.head img { width: 40px; height: 40px; flex-shrink: 0; }
-.title { margin: 0; font-family: var(--font-sans); font-weight: 700; font-size: 22px; line-height: 26px; color: var(--red, #C94C4C); }
-.sub { margin: 0; font-family: var(--font-sans); font-weight: 700; font-size: 12px; line-height: 16px; color: var(--red, #C94C4C); }
-.body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: #000; }
-.body strong { font-weight: 700; }
-.actions { display: flex; justify-content: flex-end; }
-.ack {
-  border: none; border-radius: 8px; padding: 6px 16px; cursor: pointer;
-  background: var(--red, #C94C4C); color: #fff; font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 20px;
+.badgeExpired {
+  color: var(--muted, #72787D) !important;
 }
-.ack:active { transform: scale(0.97); }
+.deadlineExpired {
+  color: var(--red, #C94C4C) !important;
+}
 
-.compact {
-  width: 100%; border: none; cursor: pointer; text-align: left;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  background: var(--red-tint, #F8C4C4); padding: 8px 16px; position: relative; z-index: 45;
+.paymentPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  background: var(--green-tint, #D4E6DE);
+  color: var(--green, #27845B);
+  border-radius: 35px;
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 14px;
 }
-.compactLeft { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.compactLeft img { width: 20px; height: 20px; flex-shrink: 0; }
-.compactText { font-family: var(--font-sans); font-weight: 700; font-size: 12px; line-height: 16px; color: var(--red, #C94C4C); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.compactLink { font-family: var(--font-sans); font-size: 12px; line-height: 16px; color: var(--red, #C94C4C); text-decoration: underline; white-space: nowrap; }
+.paymentPill img {
+  width: 12px;
+  height: 12px;
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 38px;
+  grid-template-rows: auto auto;
+  row-gap: 4px;
+  align-items: center;
+}
+
+/* The tag sits above the bar, with its caret exactly over the end of the fill. */
+.statusTrack {
+  grid-column: 1;
+  position: relative;
+  height: 25px;
+}
+.statusWrap {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* left and transform are set inline from the percentage */
+}
+.caret {
+  width: 12px;
+  height: 6px;
+  margin-top: -1px;
+  /* margin-left and transform are set inline from the percentage */
+}
+
+.track {
+  grid-column: 1;
+  height: 6px;
+  background-color: var(--track, rgba(130, 154, 166, 0.5));
+  border-radius: 60px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: 60px;
+  background-color: var(--primary, #05354D);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.percent {
+  grid-column: 2;
+  text-align: right;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--primary, #05354D);
+}
+
+.tagCompleted { background: var(--green, #27845B) !important; }
+.fillCompleted { background-color: var(--green, #27845B); }
+.percentCompleted { color: var(--green, #27845B); }
+.tagExpired { background: var(--red, #C94C4C) !important; }
+.fillExpired { background-color: var(--red, #C94C4C); }
+.percentExpired { color: var(--red, #C94C4C); }
+.caretCompleted { color: #27845b; }
+.caretExpired { color: #C94C4C; }
+
+.availability {
+  align-self: flex-start;
+  background: var(--red, #C94C4C);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.availability span {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--facility-text, #FCF4F4);
+}
+.statusWrap { transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.caret { transition: margin-left 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.cardPress:active { transform: scale(0.985); }
+@media (prefers-reduced-motion: reduce) {
+  .statusWrap, .caret, .fill { transition: none; }
+}
