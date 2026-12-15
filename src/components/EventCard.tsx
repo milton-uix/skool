@@ -8,7 +8,6 @@ import { formatShortDate } from '@/lib/dateutil';
 import IconLocation from '@/assets/icons/icon-location.svg';
 import IconClock from '@/assets/icons/icon-clock.svg';
 import IconDollar from '@/assets/icons/icon-dollar.svg';
-import IconCaret from '@/assets/icons/icon-status-caret.svg';
 
 const BADGE: Record<EventSummary['category'], { text: string; cls: string }> = {
   School: { text: 'SCHOOL', cls: base.badgeSchool },
