@@ -1,122 +1,145 @@
-// src/components/alert/AlertProvider.tsx
-// The school-closure alert. Expanded popup on the first open of the day -> compact bar after "I Acknowledge".
-// Only the button closes the popup (not an outside tap, not Android Back). The database remembers who acknowledged.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import s from './Alert.module.css';
-import { useAlertQuery, useAcknowledgeAlert } from '@/lib/queries';
-import { useSession } from '@/lib/useSession';
-import { useTodayYmd } from '@/lib/dateutil';
-import type { ActiveAlert } from '@/lib/api';
-import IconExpanded from '@/assets/icons/icon-alert-expanded.svg';
-import IconCompact from '@/assets/icons/icon-alert-compact.svg';
+// src/components/EventCard.tsx
+// One card used by the Calendar and Updates lists. The WHOLE card is one tap target.
+import React from 'react';
+import base from './CalendarScreen.module.css';
+import x from './EventCard.module.css';
+import type { EventSummary } from '@/lib/api';
+import { formatShortDate } from '@/lib/dateutil';
+import IconLocation from '@/assets/icons/icon-location.svg';
+import IconClock from '@/assets/icons/icon-clock.svg';
+import IconDollar from '@/assets/icons/icon-dollar.svg';
+import IconCaret from '@/assets/icons/icon-status-caret.svg';
 
-interface AlertUi {
-  alert: ActiveAlert | null;
-  expanded: boolean;
-  showCompact: boolean;
-  openExpanded: () => void;
+const BADGE: Record<EventSummary['category'], { text: string; cls: string }> = {
+  School: { text: 'SCHOOL', cls: base.badgeSchool },
+  'In-Class': { text: 'IN-CLASS', cls: base.badgeInClass },
+  Occasion: { text: 'OCCASION', cls: base.badgeOccasion },
+};
+
+interface EventCardProps {
+  event: EventSummary;
+  onOpen: (id: string) => void;
+  highlight?: boolean;
 }
-const Ctx = createContext<AlertUi>({ alert: null, expanded: false, showCompact: false, openExpanded: () => {} });
-export const useAlertUi = () => useContext(Ctx);
 
-const Body: React.FC<{ text: string }> = ({ text }) => {
-  const parts = text.split(/(is closed today \([^)]*\))/);
-  return <p className={s.body}>{parts.map((p, i) => (i % 2 === 1 ? <strong key={i}>{p}</strong> : <React.Fragment key={i}>{p}</React.Fragment>))}</p>;
-};
+export const EventCard: React.FC<EventCardProps> = ({ event, onOpen, highlight }) => {
+  const expired = event.variant === 'expired';
+  const completed = event.variant === 'completed';
+  const p = Math.max(0, Math.min(100, event.percent));
+  const badge = BADGE[event.category];
+  const hasDetails = !!(event.location || event.time || event.deadline || event.requiresPayment);
 
-export const AlertProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { session } = useSession();
-  const today = useTodayYmd();
-  const { data } = useAlertQuery(today, !!session);
-  const ackMutation = useAcknowledgeAlert(today);
-  const alert = session ? data ?? null : null;
-  const [forced, setForced] = useState(false);
-
-  const expanded = !!alert && (!alert.acknowledged_by_me || forced);
-  const showCompact = !!alert && alert.acknowledged_by_me && !forced;
-
-  const openExpanded = useCallback(() => setForced(true), []);
-  const acknowledge = () => {
-    if (!alert) return;
-    if (!alert.acknowledged_by_me) ackMutation.mutate(alert.id);
-    setForced(false);
-  };
-
-  // Android Back must not close the popup: keep one history entry in front of it.
-  useEffect(() => {
-    if (!expanded) return;
-    window.history.pushState({ alertGuard: true }, '');
-    const onPop = () => window.history.pushState({ alertGuard: true }, '');
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, [expanded]);
-
-  const value = useMemo(() => ({ alert, expanded, showCompact, openExpanded }), [alert, expanded, showCompact, openExpanded]);
+  const open = () => onOpen(event.id);
 
   return (
-    <Ctx.Provider value={value}>
-      {children}
-      <AnimatePresence>
-        {expanded && alert && (
-          <motion.div
-            className={s.overlay}
-            data-testid="alert-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.2 } }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-          >
-            <motion.div
-              className={s.card}
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="alert-title"
-              layoutId="school-alert"
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }}
-              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
-            >
-              <div className={s.head}>
-                <img src={IconExpanded} alt="" />
-                <div>
-                  <h2 id="alert-title" className={s.title}>{alert.title}</h2>
-                  <p className={s.sub}>{alert.alert_label}</p>
-                </div>
-              </div>
-              <Body text={alert.message} />
-              <div className={s.actions}>
-                <button type="button" className={s.ack} onClick={acknowledge} autoFocus data-testid="alert-ack">I Acknowledge</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </Ctx.Provider>
-  );
-};
+    <article
+      className={`${base.eventCard} ${x.cardPress} ${expired ? x.cardExpired : ''}`}
+      role="link"
+      tabIndex={0}
+      data-testid="event-card"
+      data-event-id={event.id}
+      aria-label={`${event.title}, ${badge.text}, ${event.label}, ${p} percent`}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      }}
+      style={highlight ? { outline: '2px solid var(--primary, #05354D)', outlineOffset: 2 } : undefined}
+    >
+      <div className={base.cardHeader}>
+        <h4 className={`${base.cardTitle} ${expired ? x.titleExpired : ''}`}>{event.title}</h4>
+        <span className={`${base.categoryBadge} ${badge.cls} ${expired ? x.badgeExpired : ''}`}>{badge.text}</span>
+      </div>
 
-/** The thin red bar. Sits under the header on most screens and above it on event-detail screens. */
-export const AlertCompactBar: React.FC = () => {
-  const { alert, showCompact, openExpanded } = useAlertUi();
-  return (
-    <AnimatePresence initial={false}>
-      {showCompact && alert && (
-        <motion.button
-          type="button"
-          className={s.compact}
-          data-testid="alert-compact"
-          onClick={openExpanded}
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto', transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
-          exit={{ opacity: 0, height: 0, transition: { duration: 0.2 } }}
-        >
-          <span className={s.compactLeft}>
-            <img src={IconCompact} alt="" />
-            <span className={s.compactText}>{alert.title} - {alert.alert_label}</span>
-          </span>
-          <span className={s.compactLink}>See Details</span>
-        </motion.button>
+      {event.facilityClosed && (
+        <div className={x.availability} data-testid="facility-closed">
+          <span>Facility Closed</span>
+        </div>
       )}
-    </AnimatePresence>
+
+      {!event.facilityClosed && hasDetails && (
+        <div className={base.cardDetails}>
+          <div className={base.metadataGroup}>
+            {event.requiresPayment && (
+              <span className={x.paymentPill}>
+                <img src={IconDollar} alt="" />
+                Payment Required
+              </span>
+            )}
+            {event.location && (
+              <div className={base.metaItem}>
+                <img src={IconLocation} alt="" className={base.metaIcon} />
+                <span>{event.location}</span>
+              </div>
+            )}
+            {event.time && (
+              <div className={base.metaItem}>
+                <img src={IconClock} alt="" className={base.metaIcon} />
+                <span>{event.time}</span>
+              </div>
+            )}
+          </div>
+          {event.deadline && (
+            <div className={base.deadlineText}>
+              Deadline:{' '}
+              <span className={`${base.deadlineNumber} ${expired ? x.deadlineExpired : ''}`}>
+                {formatShortDate(event.deadline)}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <hr className={base.divider} />
+
+      <div className={x.footer}>
+        <div className={x.statusTrack}>
+          <div className={x.statusWrap} style={{ left: `${p}%`, transform: `translateX(-${p}%)` }}>
+            <span
+              className={`${base.statusBadge} ${completed ? x.tagCompleted : ''} ${expired ? x.tagExpired : ''}`}
+              data-testid="status-label"
+              style={{
+                ...(p === 0 ? { borderBottomLeftRadius: 0 } : undefined),
+                ...(p === 100 ? { borderBottomRightRadius: 0 } : undefined),
+              }}
+            >
+              {event.label}
+            </span>
+            <svg
+              width="12"
+              height="10"
+              viewBox="0 0 12 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              className={`${x.caret} ${completed ? x.caretCompleted : ''} ${expired ? x.caretExpired : ''}`}
+              style={{
+                marginLeft: `${p}%`,
+                transform: p === 0 || p === 100 ? 'translateX(-50%)' : `translateX(-${p}%)`,
+                ...(p === 0 ? { clipPath: 'inset(0 0 0 50%)' } : undefined),
+                ...(p === 100 ? { clipPath: 'inset(0 50% 0 0)' } : undefined),
+              }}
+            >
+              <path d="M0 0H12L6 10L0 0Z" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+        <div className={x.track}>
+          <div
+            className={`${x.fill} ${completed ? x.fillCompleted : ''} ${expired ? x.fillExpired : ''}`}
+            style={{ width: `${p}%` }}
+          />
+        </div>
+        <span
+          className={`${x.percent} ${completed ? x.percentCompleted : ''} ${expired ? x.percentExpired : ''}`}
+        >
+          {p}%
+        </span>
+      </div>
+    </article>
   );
 };
+
+export default EventCard;
